@@ -1,57 +1,70 @@
 
 pipeline {
-    agent any
 
-    tools {
-        jdk 'JDK17'
-        maven 'MAVEN3'
-    }
+    agent any
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out source code'
+                echo 'Checking out GitHub repository'
                 checkout scm
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building Maven project'
-                sh 'mvn clean compile'
+                dir('java-jenkins-pipeline') {
+                    echo 'Building Maven project'
+                    sh 'mvn clean compile'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running unit tests'
-                sh 'mvn test'
+                dir('java-jenkins-pipeline') {
+                    echo 'Running Java unit tests'
+                    sh 'mvn test'
+                }
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Packaging application'
-                sh 'mvn package'
+                dir('java-jenkins-pipeline') {
+                    echo 'Packaging Maven application'
+                    sh 'mvn package'
+                }
+            }
+        }
+
+        stage('Run Application') {
+            steps {
+                dir('java-jenkins-pipeline') {
+                    echo 'Running Java application'
+                    sh 'java -cp target/classes com.example.App'
+                }
             }
         }
 
         stage('Archive') {
             steps {
-                archiveArtifacts artifacts: 'target/*.jar',
-                                 fingerprint: true
+                dir('java-jenkins-pipeline') {
+                    archiveArtifacts artifacts: 'target/*.jar',
+                                     fingerprint: true
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Build completed successfully!'
+            echo 'Java Maven pipeline completed successfully!'
         }
 
         failure {
-            echo 'Build failed!'
+            echo 'Java Maven pipeline failed!'
         }
 
         always {
